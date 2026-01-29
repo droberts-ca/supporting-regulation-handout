@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Supporting Regulation During High Excitement - Interactive</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            background: white;
+            max-width: 8.5in;
+            margin: 0 auto;
+            padding: 0.6in;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            border-radius: 8px;
+        }
+        
+        /* Control Panel */
+        .controls {
+            background: #f8f9ff;
+            border: 2px solid #667eea;
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 20px;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        
+        .controls button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        
+        .controls button:hover {
+            background: #764ba2;
+            transform: translateY(-1px);
+        }
+        
+        .controls button.active {
+            background: #764ba2;
+            box-shadow: 0 0 0 2px #ffd700;
+        }
+        
+        .mode-indicator {
+            margin-left: auto;
+            color: #667eea;
+            font-size: 11px;
+            font-weight: 600;
+            padding: 6px 12px;
+            background: white;
+            border-radius: 5px;
+        }
+        
+        /* Header */
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 3px solid #667eea;
+        }
+        
+        h1 {
+            color: #667eea;
+            font-size: 22px;
+            margin-bottom: 4px;
+            font-weight: 700;
+        }
+        
+        .subtitle {
+            color: #666;
+            font-size: 13px;
+            font-style: italic;
+        }
+        
+        .purpose {
+            background: #f0f4ff;
+            padding: 10px 14px;
+            border-left: 4px solid #667eea;
+            margin-bottom: 16px;
+            font-size: 11px;
+            line-height: 1.4;
+        }
+        
+        /* Sections */
+        .section {
+            margin-bottom: 14px;
+            border: 2px solid transparent;
+            border-radius: 6px;
+            padding: 10px;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+        
+        .section:hover {
+            background: #f8f9ff;
+        }
+        
+        .section.highlighted {
+            background: #fff9e6;
+            border-color: #ffd700;
+        }
+        
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 6px;
+        }
+        
+        h2 {
+            color: #764ba2;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex: 1;
+        }
+        
+        .icon {
+            width: 20px;
+            height: 20px;
+            background: #764ba2;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 12px;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+        
+        .expand-icon {
+            font-size: 18px;
+            color: #667eea;
+            transition: transform 0.3s;
+            user-select: none;
+        }
+        
+        .section.collapsed .expand-icon {
+            transform: rotate(-90deg);
+        }
+        
+        .section-content {
+            max-height: 2000px;
+            overflow: hidden;
+            transition: max-height 0.3s ease-out;
+        }
+        
+        .section.collapsed .section-content {
+            max-height: 0;
+        }
+        
+        .highlight-btn {
+            background: none;
+            border: 2px solid #ffd700;
+            color: #d4a017;
+            padding: 4px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 11px;
+            transition: all 0.3s;
+        }
+        
+        .highlight-btn:hover {
+            background: #ffd700;
+            color: white;
+        }
+        
+        .section.highlighted .highlight-btn {
+            background: #ffd700;
+            color: white;
+        }
+        
+        ul {
+            margin-left: 20px;
+            font-size: 10.5px;
+            line-height: 1.5;
+        }
+        
+        li {
+            margin-bottom: 3px;
+        }
+        
+        .two-column {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+        }
+        
+        .three-column {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 10px;
+        }
+        
+        .timing-card {
+            background: white;
+            border: 2px solid #667eea;
+            border-radius: 6px;
+            padding: 10px;
+        }
+        
+        .timing-card h3 {
+            color: #667eea;
+            font-size: 11px;
+            margin-bottom: 6px;
+            font-weight: 600;
+            text-align: center;
+        }
+        
+        .timing-card ul {
+            margin-left: 14px;
+            font-size: 9.5px;
+        }
+        
+        .avoid-box {
+            background: #ffe6e6;
+            border: 2px solid #ff6b6b;
+            padding: 10px;
+            border-radius: 6px;
+        }
+        
+        .avoid-box h3 {
+            color: #c92a2a;
+            font-size: 12px;
+            margin-bottom: 6px;
+            font-weight: 600;
+        }
+        
+        .avoid-box ul {
+            margin-left: 16px;
+            font-size: 10px;
+        }
+        
+        .note {
+            background: #e7f5ff;
+            padding: 8px 10px;
+            border-radius: 4px;
+            font-size: 10px;
+            font-style: italic;
+            margin-top: 6px;
+            border-left: 3px solid #339af0;
+        }
+        
+        .key-takeaway {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px;
+            border-radius: 6px;
+            margin-top: 14px;
+            font-size: 11px;
+            line-height: 1.5;
+        }
+        
+        .key-takeaway strong {
+            font-size: 12px;
+            display: block;
+            margin-bottom: 4px;
+        }
+        
+        /* Quick Tips Mode */
+        body.quick-tips .section-content ul li {
+            font-size: 11px;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        body.quick-tips .note,
+        body.quick-tips .purpose {
+            display: none;
+        }
+        
+        body.quick-tips .two-column,
+        body.quick-tips .three-column {
+            gap: 8px;
+        }
+        
+        /* Checklist Mode */
+        body.checklist-mode ul {
+            list-style: none;
+            margin-left: 10px;
+        }
+        
+        body.checklist-mode li::before {
+            content: '☐ ';
+            margin-right: 8px;
+            font-size: 14px;
+            color: #667eea;
+        }
+        
+        body.checklist-mode .note,
+        body.checklist-mode .purpose {
+            display: none;
+        }
+        
+        /* Print Styles */
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+            }
+            
+            .container {
+                box-shadow: none;
+                max-width: 100%;
+                padding: 0.5in;
+            }
+            
+            .controls {
+                display: none;
+            }
+            
+            .highlight-btn {
+                display: none;
+            }
+            
+            .expand-icon {
+                display: none;
+            }
+            
+            .section-content {
+                max-height: none !important;
+            }
+            
+            .section.highlighted {
+                background: #fff9e6;
+                border-color: #ffd700;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Control Panel -->
+        <div class="controls">
+            <button onclick="toggleAllSections()" id="expandBtn">Expand All</button>
+            <button onclick="toggleQuickTips()" id="quickTipsBtn">Quick Tips Mode</button>
+            <button onclick="toggleChecklist()" id="checklistBtn">Checklist Mode</button>
+            <button onclick="clearHighlights()">Clear Highlights</button>
+            <button onclick="window.print()">🖨️ Print</button>
+            <span class="mode-indicator" id="modeIndicator">Full Guide</span>
+        </div>
+        
+        <div class="header">
+            <h1>Supporting Regulation During High Excitement</h1>
+            <div class="subtitle">Quick Reference for Childcare & School Staff</div>
+        </div>
+        
+        <div class="purpose">
+            <strong>Purpose:</strong> Practical strategies to support regulation before, during, and after escalation when a child becomes overstimulated.
+        </div>
+        
+        <div class="section" data-section="triggers">
+            <div class="section-header">
+                <h2><span class="icon">1</span>Common Triggers</h2>
+                <button class="highlight-btn" onclick="toggleHighlight(this); event.stopPropagation();">⭐ Highlight</button>
+                <span class="expand-icon">▼</span>
+            </div>
+            <div class="section-content">
+                <ul>
+                    <li><strong>High excitement:</strong> preferred activities, fast-paced group time, increased talking/sharing/movement</li>
+                    <li><strong>Social hiccups:</strong> peer interactions that don't go as expected (toy declined, turn missed)</li>
+                    <li><strong>Accumulated stimulation:</strong> multiple transitions, verbal redirection during heightened arousal</li>
+                </ul>
+                <div class="note">💡 These behaviors are <strong>not defiance</strong>—they occur when the child is highly engaged and socially motivated.</div>
+            </div>
+        </div>
+        
+        <div class="section" data-section="signs">
+            <div class="section-header">
+                <h2><span class="icon">2</span>What It Looks Like</h2>
+                <button class="highlight-btn" onclick="toggleHighlight(this); event.stopPropagation();">⭐ Highlight</button>
+                <span class="expand-icon">▼</span>
+            </div>
+            <div class="section-content">
+                <div class="two-column">
+                    <div>
+                        <strong style="font-size: 11px; color: #f59f00;">⚠️ Early Signs:</strong>
+                        <ul style="margin-top: 4px;">
+                            <li>Increased volume or rapid speech</li>
+                            <li>Interrupting, difficulty waiting</li>
+                            <li>Increased movement</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <strong style="font-size: 11px; color: #c92a2a;">🔥 Escalation:</strong>
+                        <ul style="margin-top: 4px;">
+                            <li>Loss of body control (hitting, throwing)</li>
+                            <li>Not responding to verbal direction</li>
+                            <li>Emotional outbursts, physical overflow</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="section" data-section="timing">
+            <div class="section-header">
+                <h2><span class="icon">3</span>When to Intervene (Timing Matters!)</h2>
+                <button class="highlight-btn" onclick="toggleHighlight(this); event.stopPropagation();">⭐ Highlight</button>
+                <span class="expand-icon">▼</span>
+            </div>
+            <div class="section-content">
+                <div class="three-column">
+                    <div class="timing-card">
+                        <h3>✅ Before Escalation</h3>
+                        <ul>
+                            <li>Schedule brief breaks</li>
+                            <li>Acknowledge excitement, slow pace</li>
+                            <li>Reduce verbal demands</li>
+                            <li>Use visual/body cues</li>
+                            <li>Offer choices</li>
+                        </ul>
+                    </div>
+                    <div class="timing-card">
+                        <h3>🛑 During Escalation</h3>
+                        <ul>
+                            <li><strong>Use few words</strong></li>
+                            <li>Calm, neutral tone</li>
+                            <li>Reduce stimulation</li>
+                            <li>Body-based support (deep pressure)</li>
+                            <li>Remove audience</li>
+                            <li><strong>No teaching/reasoning</strong></li>
+                        </ul>
+                    </div>
+                    <div class="timing-card">
+                        <h3>🌈 After Calm Returns</h3>
+                        <ul>
+                            <li>Name briefly: "That was hard"</li>
+                            <li>Simple repair if needed</li>
+                            <li>Keep it short & neutral</li>
+                            <li>Resume routine</li>
+                            <li><strong>No long discussions</strong></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="section" data-section="avoid">
+            <div class="section-header">
+                <h2><span class="icon">4</span>Avoid During Escalation</h2>
+                <button class="highlight-btn" onclick="toggleHighlight(this); event.stopPropagation();">⭐ Highlight</button>
+                <span class="expand-icon">▼</span>
+            </div>
+            <div class="section-content">
+                <div class="avoid-box">
+                    <h3>❌ Do Not:</h3>
+                    <ul>
+                        <li>Ask questions or explain rules</li>
+                        <li>Require apologies or immediate repair</li>
+                        <li>Give consequences</li>
+                        <li>Talk too much</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        
+        <div class="key-takeaway">
+            <strong>🔑 Key Takeaway</strong>
+            This child shows strong social interest and engagement. Challenges arise when excitement increases faster than self-regulation skills. <strong>Consistent, calm, and early support</strong> prevents escalation and promotes successful participation.
+        </div>
+    </div>
+
+    <script>
+        // Initialize - all sections expanded by default
+        let allExpanded = true;
+        
+        // Toggle individual section
+        document.querySelectorAll('.section').forEach(section => {
+            section.addEventListener('click', function(e) {
+                // Don't toggle if clicking highlight button
+                if (e.target.classList.contains('highlight-btn')) return;
+                this.classList.toggle('collapsed');
+            });
+        });
+        
+        // Expand/Collapse all sections
+        function toggleAllSections() {
+            const sections = document.querySelectorAll('.section');
+            const btn = document.getElementById('expandBtn');
+            
+            if (allExpanded) {
+                sections.forEach(s => s.classList.add('collapsed'));
+                btn.textContent = 'Expand All';
+                allExpanded = false;
+            } else {
+                sections.forEach(s => s.classList.remove('collapsed'));
+                btn.textContent = 'Collapse All';
+                allExpanded = true;
+            }
+        }
+        
+        // Toggle highlight on section
+        function toggleHighlight(btn) {
+            const section = btn.closest('.section');
+            section.classList.toggle('highlighted');
+        }
+        
+        // Clear all highlights
+        function clearHighlights() {
+            document.querySelectorAll('.section').forEach(s => {
+                s.classList.remove('highlighted');
+            });
+        }
+        
+        // Quick Tips Mode
+        let quickTipsActive = false;
+        function toggleQuickTips() {
+            const body = document.body;
+            const btn = document.getElementById('quickTipsBtn');
+            const indicator = document.getElementById('modeIndicator');
+            
+            if (quickTipsActive) {
+                body.classList.remove('quick-tips');
+                btn.classList.remove('active');
+                indicator.textContent = document.body.classList.contains('checklist-mode') ? 'Checklist Mode' : 'Full Guide';
+                quickTipsActive = false;
+            } else {
+                body.classList.add('quick-tips');
+                body.classList.remove('checklist-mode');
+                btn.classList.add('active');
+                document.getElementById('checklistBtn').classList.remove('active');
+                indicator.textContent = 'Quick Tips Mode';
+                quickTipsActive = true;
+                checklistActive = false;
+                
+                // Expand all in quick tips mode
+                document.querySelectorAll('.section').forEach(s => s.classList.remove('collapsed'));
+            }
+        }
+        
+        // Checklist Mode
+        let checklistActive = false;
+        function toggleChecklist() {
+            const body = document.body;
+            const btn = document.getElementById('checklistBtn');
+            const indicator = document.getElementById('modeIndicator');
+            
+            if (checklistActive) {
+                body.classList.remove('checklist-mode');
+                btn.classList.remove('active');
+                indicator.textContent = document.body.classList.contains('quick-tips') ? 'Quick Tips Mode' : 'Full Guide';
+                checklistActive = false;
+            } else {
+                body.classList.add('checklist-mode');
+                body.classList.remove('quick-tips');
+                btn.classList.add('active');
+                document.getElementById('quickTipsBtn').classList.remove('active');
+                indicator.textContent = 'Checklist Mode';
+                checklistActive = true;
+                quickTipsActive = false;
+                
+                // Expand all in checklist mode
+                document.querySelectorAll('.section').forEach(s => s.classList.remove('collapsed'));
+            }
+        }
+        
+        // Save highlights to localStorage
+        function saveHighlights() {
+            const highlighted = [];
+            document.querySelectorAll('.section.highlighted').forEach(s => {
+                highlighted.push(s.dataset.section);
+            });
+            localStorage.setItem('highlightedSections', JSON.stringify(highlighted));
+        }
+        
+        // Load highlights from localStorage
+        function loadHighlights() {
+            const saved = localStorage.getItem('highlightedSections');
+            if (saved) {
+                const highlighted = JSON.parse(saved);
+                highlighted.forEach(sectionName => {
+                    const section = document.querySelector(`[data-section="${sectionName}"]`);
+                    if (section) section.classList.add('highlighted');
+                });
+            }
+        }
+        
+        // Auto-save highlights when changed
+        document.addEventListener('click', function(e) {
+            if (e.target.classList.contains('highlight-btn')) {
+                setTimeout(saveHighlights, 100);
+            }
+        });
+        
+        // Load highlights on page load
+        loadHighlights();
+    </script>
+</body>
+</html>
